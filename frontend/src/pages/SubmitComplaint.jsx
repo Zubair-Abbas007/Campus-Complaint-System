@@ -232,6 +232,9 @@ export default function SubmitComplaint() {
               <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.75rem' }}>
                 <button type="button" className="btn btn-secondary" style={{ flex: 1 }}
                   onClick={() => navigate('/student')}>
+                  <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                  </svg>
                   Cancel
                 </button>
                 <button className="btn btn-primary" style={{ flex: 2 }} type="submit" disabled={loading}>
@@ -240,7 +243,13 @@ export default function SubmitComplaint() {
                         <span style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} />
                         Submitting…
                       </span>
-                    : '📤 Submit Complaint'
+                    : <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="22" y1="2" x2="11" y2="13"/>
+                          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                        Submit Complaint
+                      </span>
                   }
                 </button>
               </div>
