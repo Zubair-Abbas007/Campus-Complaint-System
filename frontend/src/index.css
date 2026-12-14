@@ -243,8 +243,7 @@ img, svg { display: block; }
 
 .input-wrap {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: block; /* block so input fills full width */
 }
 
 .input-icon {
@@ -252,71 +251,44 @@ img, svg { display: block; }
   left: 0.9rem;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.45);
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 16px;
   height: 16px;
-  z-index: 2;
+  z-index: 3; /* above the input */
+  line-height: 1;
 }
 
-.auth-form input {
-  width: 100%;
-  /* icon is 16px wide + 0.85rem left + 0.45rem gap = ~2.6rem left padding */
-  padding: 0.72rem 0.9rem 0.72rem 2.65rem;
-  /* Always dark — never flips to white */
-  background: rgba(10, 8, 30, 0.55);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: var(--radius);
-  color: rgba(255,255,255,0.95);
-  font-size: 0.95rem;
-  font-family: inherit;
-  /* NO background transition so it never flashes white */
-  transition: border-color var(--transition), box-shadow var(--transition);
-  outline: none;
-  /* Prevent browser autofill from overriding background */
-  -webkit-text-fill-color: rgba(255,255,255,0.95);
+/* ── The auth input — permanently dark, no exceptions ─────── */
+/* NOTE: AuthInput component now uses inline styles for all background/color
+   properties to prevent any browser or cascade override.
+   These CSS rules are kept as a fallback safety net only. */
+.auth-form input,
+.auth-form input:focus,
+.auth-form input:hover,
+.auth-form input:active {
+  background-color: #0d0b1e !important;
+  background-image: none !important;
+  color: #ddd8ff !important;
 }
 
-/* Override Chrome autofill yellow background */
 .auth-form input:-webkit-autofill,
 .auth-form input:-webkit-autofill:hover,
-.auth-form input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0px 1000px rgba(10,8,30,0.9) inset !important;
-  -webkit-text-fill-color: rgba(255,255,255,0.95) !important;
-  caret-color: white;
+.auth-form input:-webkit-autofill:focus,
+.auth-form input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0d0b1e inset !important;
+  box-shadow:         0 0 0 1000px #0d0b1e inset !important;
+  -webkit-text-fill-color: #ddd8ff !important;
+  caret-color: #a78bfa;
 }
 
-.auth-form input::placeholder { color: rgba(255,255,255,0.3); }
-
-.auth-form input:focus {
-  border-color: #a78bfa;
-  background: rgba(10, 8, 30, 0.7);
-  box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
+.auth-form input::placeholder {
+  color: rgba(255,255,255,0.28);
+  opacity: 1;
 }
-
-.auth-form input.input-error {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(239,68,68,0.2);
-}
-
-.pw-toggle {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: rgba(255,255,255,0.4);
-  font-size: 1rem;
-  display: flex;
-  padding: 0.25rem;
-  transition: color var(--transition);
-}
-.pw-toggle:hover { color: rgba(255,255,255,0.75); }
 
 .field-error {
   display: flex;
