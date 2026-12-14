@@ -5,7 +5,9 @@ const connectDB = require('./config/db');
 
 const app = express();
 
-// Connect to MongoDB (skip during test, tests manage their own connection)
+// Connect to MongoDB.
+// In test mode, the test file opens its own mongoose connection before
+// requiring this module, so we skip the automatic connect here.
 if (process.env.NODE_ENV !== 'test') {
   connectDB();
 }

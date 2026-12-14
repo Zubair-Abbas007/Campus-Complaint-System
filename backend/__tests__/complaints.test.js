@@ -1,29 +1,42 @@
 /**
  * 4 Automated Tests — Campus Complaint System
  * Uses Jest + Supertest against a real local MongoDB (test database).
+ *
+ * NODE_ENV=test is set before requiring the app so server.js skips
+ * its own connectDB() call; this file manages the connection instead.
  */
 
-const request = require('supertest');
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test_secret_key';
+process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/campus_complaints_test';
+
 const mongoose = require('mongoose');
-const app = require('../server');
-const User = require('../models/User');
-const Category = require('../models/Category');
-const Complaint = require('../models/Complaint');
-const StatusHistory = require('../models/StatusHistory');
+const request = require('supertest');
 
 const TEST_DB = 'mongodb://127.0.0.1:27017/campus_complaints_test';
+
+// Open connection BEFORE requiring app (which loads models)
+let app;
+let User, Category, Complaint, StatusHistory;
 
 let studentToken;
 let adminToken;
 let studentId;
-let adminId;
 let categoryId;
 let complaintId;
 
 // ─── Setup / Teardown ─────────────────────────────────────────────────────────
 
 beforeAll(async () => {
-  await mongoose.connect(TEST_DB);
+  // Connect first so mongoose model operations work
+  await mongoose.connect(TEST_DB, { serverSelectionTimeoutMS: 10000 });
+
+  // Require app and models after connection is open
+  app = require('../server');
+  User = require('../models/User');
+  Category = require('../models/Category');
+  Complaint = require('../models/Complaint');
+  StatusHistory = require('../models/StatusHistory');
 
   // Clean test collections
   await User.deleteMany({});
@@ -31,17 +44,18 @@ beforeAll(async () => {
   await Complaint.deleteMany({});
   await StatusHistory.deleteMany({});
 
-  // Create student
+  // Register a student via API
   const studentRes = await request(app).post('/api/auth/register').send({
     name: 'Test Student',
     email: 'student@test.com',
     password: 'pass123',
   });
+  expect(studentRes.statusCode).toBe(201);
   studentToken = studentRes.body.token;
   studentId = studentRes.body.user.id;
 
-  // Create admin directly in DB (seed-style)
-  const admin = await User.create({
+  // Create admin directly in the DB, then log in via API
+  await User.create({
     name: 'Test Admin',
     email: 'admin@test.com',
     password: 'Admin@123',
@@ -51,23 +65,25 @@ beforeAll(async () => {
     email: 'admin@test.com',
     password: 'Admin@123',
   });
+  expect(adminRes.statusCode).toBe(200);
   adminToken = adminRes.body.token;
-  adminId = admin._id;
 
-  // Create a category
+  // Seed one category
   const cat = await Category.create({ name: 'Classroom' });
   categoryId = cat._id.toString();
-});
+}, 30000);
 
 afterAll(async () => {
-  await User.deleteMany({});
-  await Category.deleteMany({});
-  await Complaint.deleteMany({});
-  await StatusHistory.deleteMany({});
-  await mongoose.connection.close();
+  if (mongoose.connection.readyState !== 0) {
+    await User.deleteMany({});
+    await Category.deleteMany({});
+    await Complaint.deleteMany({});
+    await StatusHistory.deleteMany({});
+    await mongoose.connection.close();
+  }
 });
 
-// ─── Test 1: Valid complaint is saved with status = Pending ───────────────────
+// ─── Test 1: Valid complaint saved as Pending ─────────────────────────────────
 
 test('Test 1 — valid complaint is saved as Pending', async () => {
   const res = await request(app)
@@ -94,32 +110,21 @@ test('Test 1 — valid complaint is saved as Pending', async () => {
   expect(history.status).toBe('Pending');
 });
 
-// ─── Test 2: Admin updates complaint status to Resolved ───────────────────────
+// ─── Test 2: Admin updates status to Resolved ────────────────────────────────
 
 test('Test 2 — admin updates complaint status to Resolved', async () => {
-  // Ensure complaint exists from Test 1 or create a fresh one
-  if (!complaintId) {
-    const c = await Complaint.create({
-      student: studentId,
-      category: categoryId,
-      title: 'Test complaint',
-      description: 'Test description',
-      priority: 'Low',
-      status: 'Pending',
-    });
-    complaintId = c._id.toString();
-  }
+  expect(complaintId).toBeTruthy();
 
   const res = await request(app)
     .patch(`/api/admin/complaints/${complaintId}`)
     .set('Authorization', `Bearer ${adminToken}`)
-    .send({ status: 'Resolved', remarks: 'Fixed.' });
+    .send({ status: 'Resolved', remarks: 'Fixed and verified.' });
 
   expect(res.statusCode).toBe(200);
   expect(res.body.status).toBe('Resolved');
-  expect(res.body.remarks).toBe('Fixed.');
+  expect(res.body.remarks).toBe('Fixed and verified.');
 
-  // Verify StatusHistory entry for Resolved
+  // Verify StatusHistory has a Resolved entry
   const history = await StatusHistory.findOne({
     complaint: complaintId,
     status: 'Resolved',
@@ -136,7 +141,7 @@ test('Test 3 (negative) — empty description is rejected', async () => {
     .send({
       categoryId,
       title: 'Valid title',
-      description: '   ',   // whitespace only — should be rejected
+      description: '   ',   // whitespace only — must be rejected
       location: 'Room 202',
       priority: 'Low',
     });
@@ -145,7 +150,7 @@ test('Test 3 (negative) — empty description is rejected', async () => {
   expect(res.body.message).toMatch(/description/i);
 });
 
-// ─── Test 4: Student is blocked from admin route ─────────────────────────────
+// ─── Test 4: Student blocked from admin route ─────────────────────────────────
 
 test('Test 4 — student JWT is blocked from admin route', async () => {
   const res = await request(app)
