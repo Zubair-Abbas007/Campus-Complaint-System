@@ -2,24 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { CategoryChip } from '../components/CategoryIcon';
+import { StatusBadge, PriorityBadge } from '../components/Badges';
 import api from '../api/axios';
-
-function PriorityBadge({ p }) {
-  const map = { Low: 'badge-low', Medium: 'badge-medium', High: 'badge-high' };
-  const dot = { Low: '#10b981', Medium: '#f59e0b', High: '#ef4444' };
-  return (
-    <span className={`badge ${map[p] || ''}`}>
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot[p], display: 'inline-block' }} />
-      {p}
-    </span>
-  );
-}
-
-function StatusBadge({ s }) {
-  const map   = { 'Pending': 'badge-pending', 'In Progress': 'badge-inprogress', 'Resolved': 'badge-resolved' };
-  const icons = { 'Pending': '🕐', 'In Progress': '⚙️', 'Resolved': '✅' };
-  return <span className={`badge ${map[s] || ''}`}>{icons[s]} {s}</span>;
-}
 
 export default function ComplaintDetail() {
   const { id } = useParams();
@@ -91,19 +75,31 @@ export default function ComplaintDetail() {
               <div className="detail-section">
                 <h3>Complaint Details</h3>
                 <div className="detail-row">
-                  <span className="dr-label">📂 Category</span>
+                  <span className="dr-label">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{marginRight:4,verticalAlign:'middle'}}><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                    Category
+                  </span>
                   <CategoryChip name={complaint.category?.name} />
                 </div>
                 <div className="detail-row">
-                  <span className="dr-label">📍 Location</span>
+                  <span className="dr-label">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{marginRight:4,verticalAlign:'middle'}}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Location
+                  </span>
                   <span>{complaint.location || <em style={{ color: 'var(--text-muted)' }}>Not specified</em>}</span>
                 </div>
                 <div className="detail-row">
-                  <span className="dr-label">🚨 Priority</span>
+                  <span className="dr-label">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{marginRight:4,verticalAlign:'middle'}}><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Priority
+                  </span>
                   <PriorityBadge p={complaint.priority} />
                 </div>
                 <div className="detail-row">
-                  <span className="dr-label">📌 Status</span>
+                  <span className="dr-label">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{marginRight:4,verticalAlign:'middle'}}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Status
+                  </span>
                   <StatusBadge s={complaint.status} />
                 </div>
               </div>
@@ -132,8 +128,10 @@ export default function ComplaintDetail() {
           <div>
             <div className="card" style={{ position: 'sticky', top: 'calc(var(--navbar-h) + 1rem)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                <div style={{ width: 32, height: 32, background: 'rgba(99,102,241,0.1)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem' }}>
-                  🕐
+                <div style={{ width: 32, height: 32, background: 'rgba(99,102,241,0.1)', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="#818cf8" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                  </svg>
                 </div>
                 <h3 style={{ font: 'inherit', fontSize: '1rem', fontWeight: 700, color: 'var(--text)' }}>
                   Status History

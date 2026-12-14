@@ -2,24 +2,21 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { CategoryChip } from '../components/CategoryIcon';
+import { StatusBadge, PriorityBadge } from '../components/Badges';
+import {
+  IconTotal, IconPending, IconInProgress, IconResolved,
+  STATUS_COLOR, PRIORITY_COLOR,
+} from '../components/Icons';
 import api from '../api/axios';
 
-function PriorityBadge({ p }) {
-  const map = { Low: 'badge-low', Medium: 'badge-medium', High: 'badge-high' };
-  const dot = { Low: '#10b981', Medium: '#f59e0b', High: '#ef4444' };
-  return (
-    <span className={`badge ${map[p] || ''}`}>
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot[p], display: 'inline-block' }} />
-      {p}
-    </span>
-  );
-}
-
-function StatusBadge({ s }) {
-  const map = { 'Pending': 'badge-pending', 'In Progress': 'badge-inprogress', 'Resolved': 'badge-resolved' };
-  const icons = { 'Pending': '🕐', 'In Progress': '⚙️', 'Resolved': '✅' };
-  return <span className={`badge ${map[s] || ''}`}>{icons[s]} {s}</span>;
-}
+/* Location pin SVG */
+const PinIcon = () => (
+  <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+    strokeLinecap="round" strokeLinejoin="round" style={{ display:'inline', marginRight:2 }}>
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+    <circle cx="12" cy="10" r="3"/>
+  </svg>
+);
 
 export default function StudentDashboard() {
   const [complaints, setComplaints] = useState([]);
@@ -41,6 +38,14 @@ export default function StudentDashboard() {
     resolved:   complaints.filter(c => c.status === 'Resolved').length,
   };
 
+  /* stat card definitions */
+  const statCards = [
+    { label: 'Total Submitted', value: counts.total,      Icon: IconTotal,      color: '#818cf8', bg: 'rgba(99,102,241,0.12)'  },
+    { label: 'Pending',         value: counts.pending,    Icon: IconPending,    color: STATUS_COLOR['Pending'],     bg: 'rgba(100,116,139,0.12)' },
+    { label: 'In Progress',     value: counts.inProgress, Icon: IconInProgress, color: STATUS_COLOR['In Progress'], bg: 'rgba(99,102,241,0.12)'  },
+    { label: 'Resolved',        value: counts.resolved,   Icon: IconResolved,   color: STATUS_COLOR['Resolved'],    bg: 'rgba(16,185,129,0.12)'  },
+  ];
+
   return (
     <>
       <Navbar />
@@ -55,40 +60,29 @@ export default function StudentDashboard() {
             </p>
           </div>
           <Link to="/student/submit" className="btn btn-primary">
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
             New Complaint
           </Link>
         </div>
 
-        {/* Stats */}
+        {/* Stat cards */}
         {!loading && (
           <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon">📋</div>
-              <div className="stat-value">{counts.total}</div>
-              <div className="stat-label">Total Submitted</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">🕐</div>
-              <div className="stat-value">{counts.pending}</div>
-              <div className="stat-label">Pending</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">⚙️</div>
-              <div className="stat-value">{counts.inProgress}</div>
-              <div className="stat-label">In Progress</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">✅</div>
-              <div className="stat-value">{counts.resolved}</div>
-              <div className="stat-label">Resolved</div>
-            </div>
+            {statCards.map(({ label, value, Icon, color, bg }) => (
+              <div className="stat-card" key={label}>
+                <div className="stat-icon" style={{ background: bg }}>
+                  <Icon size={22} color={color} />
+                </div>
+                <div className="stat-value" style={{ color }}>{value}</div>
+                <div className="stat-label">{label}</div>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Table section */}
+        {/* Table */}
         <div className="section-header">
           <h2>Complaint History</h2>
           <div className="section-divider" />
@@ -101,26 +95,20 @@ export default function StudentDashboard() {
 
         {loading && (
           <div className="loading-wrap">
-            <div className="spinner" />
-            <p>Loading your complaints…</p>
+            <div className="spinner" /><p>Loading your complaints…</p>
           </div>
         )}
 
         {error && (
-          <div className="alert alert-error">
-            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
-            {error}
-          </div>
+          <div className="alert alert-error">{error}</div>
         )}
 
         {!loading && !error && complaints.length === 0 && (
           <div className="empty-state">
-            <div className="empty-icon">📋</div>
+            <div className="empty-icon"><IconTotal size={32} color="#818cf8" /></div>
             <h3>No complaints yet</h3>
-            <p>You haven't submitted any complaints. Use the button above to report a maintenance issue.</p>
-            <Link to="/student/submit" className="btn btn-primary">
-              Submit Your First Complaint
-            </Link>
+            <p>Use the button above to report a maintenance issue.</p>
+            <Link to="/student/submit" className="btn btn-primary">Submit Your First Complaint</Link>
           </div>
         )}
 
@@ -129,41 +117,32 @@ export default function StudentDashboard() {
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Submitted</th>
-                  <th></th>
+                  <th>#</th><th>Title</th><th>Category</th>
+                  <th>Priority</th><th>Status</th><th>Submitted</th><th></th>
                 </tr>
               </thead>
               <tbody>
                 {complaints.map((c, i) => (
-                  <tr key={c._id} style={{ animationDelay: `${i * 0.04}s` }}>
-                    <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 600 }}>
+                  <tr key={c._id}>
+                    <td style={{ color: 'var(--text-muted)', fontSize: '0.78rem', fontWeight: 600 }}>
                       {String(i + 1).padStart(2, '0')}
                     </td>
                     <td>
-                      <span style={{ fontWeight: 600, color: 'var(--text)' }}>{c.title}</span>
+                      <span style={{ fontWeight: 600 }}>{c.title}</span>
                       {c.location && (
-                        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>
-                          📍 {c.location}
+                        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                          <PinIcon />{c.location}
                         </span>
                       )}
                     </td>
-                    <td>
-                      <CategoryChip name={c.category?.name} />
-                    </td>
+                    <td><CategoryChip name={c.category?.name} /></td>
                     <td><PriorityBadge p={c.priority} /></td>
                     <td><StatusBadge s={c.status} /></td>
-                    <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+                    <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
                       {new Date(c.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td>
-                      <Link to={`/student/complaints/${c._id}`} className="btn btn-secondary btn-sm">
-                        View →
-                      </Link>
+                      <Link to={`/student/complaints/${c._id}`} className="btn btn-secondary btn-sm">View →</Link>
                     </td>
                   </tr>
                 ))}

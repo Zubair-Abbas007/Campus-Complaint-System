@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import CategoryIcon from '../components/CategoryIcon';
+import { IconLow, IconMedium, IconHigh, IconPending, IconInProgress, IconResolved, PRIORITY_COLOR } from '../components/Icons';
 import api from '../api/axios';
 
 const PRIORITIES = [
-  { value: 'Low',    label: 'Low',    icon: '🟢', desc: 'Minor issue, not urgent' },
-  { value: 'Medium', label: 'Medium', icon: '🟡', desc: 'Needs attention soon' },
-  { value: 'High',   label: 'High',   icon: '🔴', desc: 'Urgent — affecting work' },
+  { value: 'Low',    label: 'Low',    Icon: IconLow,    desc: 'Minor, not urgent' },
+  { value: 'Medium', label: 'Medium', Icon: IconMedium, desc: 'Needs attention soon' },
+  { value: 'High',   label: 'High',   Icon: IconHigh,   desc: 'Urgent — affecting work' },
 ];
 
 export default function SubmitComplaint() {
@@ -211,7 +212,9 @@ export default function SubmitComplaint() {
                         transition: 'all 0.2s',
                       }}
                     >
-                      <div style={{ fontSize: '1.2rem', marginBottom: '0.2rem' }}>{p.icon}</div>
+                      <div style={{ marginBottom: '0.25rem', display: 'flex', justifyContent: 'center' }}>
+                        <p.Icon size={22} color={PRIORITY_COLOR[p.value]} />
+                      </div>
                       <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text)' }}>{p.label}</div>
                       <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '0.1rem', lineHeight: 1.3 }}>{p.desc}</div>
                     </button>
@@ -247,8 +250,9 @@ export default function SubmitComplaint() {
           {/* Tips sidebar */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div className="card" style={{ background: 'linear-gradient(135deg,rgba(99,102,241,0.06),rgba(59,130,246,0.06))', border: '1px solid rgba(99,102,241,0.15)' }}>
-              <h3 style={{ fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--indigo-700)' }}>
-                💡 Tips for a good complaint
+              <h3 style={{ fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.75rem', color: '#6d28d9', display:'flex', alignItems:'center', gap:6 }}>
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#6d28d9" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Tips for a good complaint
               </h3>
               <ul style={{ paddingLeft: '1.1rem', fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
                 <li>Be specific about the issue location</li>
@@ -259,18 +263,22 @@ export default function SubmitComplaint() {
             </div>
 
             <div className="card">
-              <h3 style={{ fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--text)' }}>
-                📌 Status Flow
+              <h3 style={{ fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--text)', display:'flex', alignItems:'center', gap:6 }}>
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Status Flow
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {[
-                  { s: '🕐 Pending',     d: 'Complaint received' },
-                  { s: '⚙️ In Progress', d: 'Being worked on' },
-                  { s: '✅ Resolved',    d: 'Issue fixed' },
-                ].map((item, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.82rem' }}>
-                    <span style={{ fontWeight: 600, minWidth: 110, color: 'var(--text)' }}>{item.s}</span>
-                    <span style={{ color: 'var(--text-muted)' }}>— {item.d}</span>
+                  { Icon: IconPending,    color: '#94a3b8', label: 'Pending',     desc: 'Complaint received'  },
+                  { Icon: IconInProgress, color: '#818cf8', label: 'In Progress', desc: 'Being worked on'     },
+                  { Icon: IconResolved,   color: '#34d399', label: 'Resolved',    desc: 'Issue fixed'         },
+                ].map(({ Icon, color, label, desc }) => (
+                  <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem' }}>
+                    <span style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', width:26, height:26, borderRadius:6, background:`${color}18`, flexShrink:0 }}>
+                      <Icon size={14} color={color} />
+                    </span>
+                    <span style={{ fontWeight: 600, color: 'var(--text)', minWidth: 80 }}>{label}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>— {desc}</span>
                   </div>
                 ))}
               </div>
