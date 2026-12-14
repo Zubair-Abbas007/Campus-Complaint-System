@@ -2,6 +2,17 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Category = require('../models/Category');
+
+// GET /api/auth/categories — public endpoint so students can load categories on the submit form
+router.get('/categories', async (req, res) => {
+  try {
+    const categories = await Category.find().sort('name');
+    res.json(categories);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
