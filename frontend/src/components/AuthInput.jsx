@@ -40,9 +40,8 @@ export const IconUser = () => (
   </svg>
 );
 
-// The solid dark background — same value used everywhere
-const DARK_BG = '#0d0b1e';
-const TEXT_COLOR = '#ddd8ff';
+const DARK_BG    = '#0d0b1e';
+const TEXT_COLOR = 'rgba(200, 195, 230, 0.75)'; /* soft muted lavender — not sharp white */
 
 export default function AuthInput({
   name,
@@ -78,7 +77,7 @@ export default function AuthInput({
     caretColor: '#a78bfa',
     // No background transition — ever
     transition: 'border-color 0.18s ease, box-shadow 0.18s ease',
-    WebkitTextFillColor: TEXT_COLOR,
+    WebkitTextFillColor: 'rgba(200, 195, 230, 0.75)',
   };
 
   return (

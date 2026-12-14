@@ -272,7 +272,7 @@ img, svg { display: block; }
 .auth-form input:active {
   background-color: #0d0b1e !important;
   background-image: none !important;
-  color: #ddd8ff !important;
+  color: rgba(200, 195, 230, 0.75) !important;
 }
 
 .auth-form input:-webkit-autofill,
@@ -281,12 +281,12 @@ img, svg { display: block; }
 .auth-form input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px #0d0b1e inset !important;
   box-shadow:         0 0 0 1000px #0d0b1e inset !important;
-  -webkit-text-fill-color: #ddd8ff !important;
+  -webkit-text-fill-color: rgba(200, 195, 230, 0.75) !important;
   caret-color: #a78bfa;
 }
 
 .auth-form input::placeholder {
-  color: rgba(255,255,255,0.28);
+  color: rgba(255,255,255,0.22);
   opacity: 1;
 }
 
