@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { CategoryChip } from '../components/CategoryIcon';
 import api from '../api/axios';
 
 function PriorityBadge({ p }) {
@@ -121,7 +122,7 @@ export default function AdminComplaintDetail() {
                 <h3>Complaint Details</h3>
                 <div className="detail-row">
                   <span className="dr-label">📂 Category</span>
-                  <span style={{ fontWeight: 600 }}>{complaint.category?.name}</span>
+                  <CategoryChip name={complaint.category?.name} />
                 </div>
                 <div className="detail-row">
                   <span className="dr-label">📍 Location</span>

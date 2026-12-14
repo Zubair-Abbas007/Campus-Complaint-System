@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import CategoryIcon from '../components/CategoryIcon';
 import api from '../api/axios';
 
 const PRIORITIES = [
@@ -64,7 +65,7 @@ export default function SubmitComplaint() {
     }
   };
 
-  const catIcons = { Classroom: '🏫', Laboratory: '🔬', Furniture: '🪑', Electricity: '⚡', Internet: '🌐' };
+  const CATEGORY_NAMES = ['Classroom', 'Laboratory', 'Furniture', 'Electricity', 'Internet'];
 
   return (
     <>
@@ -104,21 +105,34 @@ export default function SubmitComplaint() {
 
             <form onSubmit={handleSubmit} noValidate>
 
-              {/* Category */}
+            {/* Category — SVG icon tile picker */}
               <div className="form-group">
-                <label htmlFor="categoryId">Category *</label>
-                <select
-                  id="categoryId" name="categoryId"
-                  value={form.categoryId} onChange={handleChange}
-                  style={errors.categoryId ? { borderColor: 'var(--danger)' } : {}}
-                >
-                  <option value="">— Select a category —</option>
+                <label>Category *</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '0.6rem' }}>
                   {categories.map(c => (
-                    <option key={c._id} value={c._id}>
-                      {catIcons[c.name] || '📌'} {c.name}
-                    </option>
+                    <button
+                      key={c._id}
+                      type="button"
+                      onClick={() => { setForm(f => ({ ...f, categoryId: c._id })); setErrors(er => ({ ...er, categoryId: '' })); }}
+                      style={{
+                        padding: '0.65rem 0.5rem',
+                        border: `2px solid ${form.categoryId === c._id ? 'var(--indigo-500)' : 'var(--border)'}`,
+                        borderRadius: 'var(--radius)',
+                        background: form.categoryId === c._id ? 'rgba(99,102,241,0.07)' : 'var(--surface)',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        textAlign: 'center',
+                        transition: 'all 0.18s',
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem',
+                      }}
+                    >
+                      <CategoryIcon name={c.name} size={18} boxSize={34} />
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: form.categoryId === c._id ? 'var(--indigo-700)' : 'var(--text-secondary)' }}>
+                        {c.name}
+                      </span>
+                    </button>
                   ))}
-                </select>
+                </div>
                 {errors.categoryId && (
                   <span className="field-error">
                     <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>

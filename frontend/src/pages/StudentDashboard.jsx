@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { CategoryChip } from '../components/CategoryIcon';
 import api from '../api/axios';
 
 function PriorityBadge({ p }) {
@@ -152,17 +153,7 @@ export default function StudentDashboard() {
                       )}
                     </td>
                     <td>
-                      <span style={{
-                        display: 'inline-block',
-                        padding: '0.2rem 0.6rem',
-                        background: 'rgba(99,102,241,0.08)',
-                        color: 'var(--indigo-700)',
-                        borderRadius: 6,
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                      }}>
-                        {c.category?.name}
-                      </span>
+                      <CategoryChip name={c.category?.name} />
                     </td>
                     <td><PriorityBadge p={c.priority} /></td>
                     <td><StatusBadge s={c.status} /></td>

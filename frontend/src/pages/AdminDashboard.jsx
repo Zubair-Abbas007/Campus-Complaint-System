@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import CategoryIcon, { CategoryChip } from '../components/CategoryIcon';
 import api from '../api/axios';
 
 function PriorityBadge({ p }) {
@@ -22,13 +23,11 @@ function StatusBadge({ s }) {
 
 const STATUS_OPTIONS = ['', 'Pending', 'In Progress', 'Resolved'];
 
-// Status card accent colours
 const statusAccent = {
   'Pending':     { icon: '🕐', color: '#64748b', bg: 'rgba(100,116,139,0.1)' },
-  'In Progress': { icon: '⚙️', color: '#6366f1', bg: 'rgba(99,102,241,0.1)' },
-  'Resolved':    { icon: '✅', color: '#10b981', bg: 'rgba(16,185,129,0.1)' },
+  'In Progress': { icon: '⚙️', color: '#6366f1', bg: 'rgba(99,102,241,0.1)'  },
+  'Resolved':    { icon: '✅', color: '#10b981', bg: 'rgba(16,185,129,0.1)'  },
 };
-const catIcons = { Classroom: '🏫', Laboratory: '🔬', Furniture: '🪑', Electricity: '⚡', Internet: '🌐' };
 
 export default function AdminDashboard() {
   const [complaints,     setComplaints]     = useState([]);
@@ -93,22 +92,24 @@ export default function AdminDashboard() {
           </div>
           {!loading && (
             <div style={{
-              padding: '0.5rem 1rem',
-              background: 'linear-gradient(135deg, rgba(99,102,241,0.1), rgba(59,130,246,0.1))',
-              border: '1px solid rgba(99,102,241,0.2)',
+              padding: '0.5rem 1.1rem',
+              background: 'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(99,102,241,0.1))',
+              border: '1px solid rgba(124,58,237,0.2)',
               borderRadius: 'var(--radius-lg)',
-              fontSize: '0.85rem',
-              color: 'var(--indigo-700)',
-              fontWeight: 600,
+              fontSize: '0.85rem', color: '#6d28d9', fontWeight: 700,
+              display: 'flex', alignItems: 'center', gap: '0.5rem',
             }}>
-              📊 {totalComplaints} Total Complaints
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              {totalComplaints} Total Complaints
             </div>
           )}
         </div>
 
         {error && (
           <div className="alert alert-error" style={{ marginBottom: '1.5rem' }}>
-            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
             {error}
           </div>
         )}
@@ -122,28 +123,52 @@ export default function AdminDashboard() {
 
         {!loading && summary && (
           <>
-            {/* ── Status Summary ─────────────────────────────── */}
+            {/* ── Status Summary ───────────────────────── */}
             <div className="section-header">
               <h2>By Status</h2>
               <div className="section-divider" />
             </div>
             <div className="stats-grid" style={{ marginBottom: '2rem' }}>
-              {/* Total card */}
+              {/* Total */}
               <div className="stat-card">
-                <div className="stat-icon">📋</div>
+                <div className="stat-icon">
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#6366f1">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
                 <div className="stat-value">{totalComplaints}</div>
                 <div className="stat-label">All Complaints</div>
               </div>
+
               {summary.byStatus.map((s) => {
                 const accent = statusAccent[s._id] || {};
                 return (
                   <div className="stat-card" key={s._id}
                     style={{ cursor: 'pointer' }}
                     onClick={() => { setFilterStatus(s._id); fetchComplaints(s._id, filterCategory); }}
-                    title={`Filter by ${s._id}`}
+                    title={`Click to filter by ${s._id}`}
                   >
                     <div className="stat-icon" style={{ background: accent.bg }}>
-                      {accent.icon}
+                      {s._id === 'Pending' && (
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#64748b">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                      )}
+                      {s._id === 'In Progress' && (
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#6366f1">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                      )}
+                      {s._id === 'Resolved' && (
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#10b981">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                      )}
                     </div>
                     <div className="stat-value" style={{ color: accent.color }}>{s.count}</div>
                     <div className="stat-label">{s._id}</div>
@@ -152,7 +177,7 @@ export default function AdminDashboard() {
               })}
             </div>
 
-            {/* ── Category Summary ───────────────────────────── */}
+            {/* ── Category Summary ─────────────────────── */}
             <div className="section-header">
               <h2>By Category</h2>
               <div className="section-divider" />
@@ -168,9 +193,10 @@ export default function AdminDashboard() {
                     const cat = categories.find(x => x.name === c._id);
                     if (cat) { setFilterCategory(cat._id); fetchComplaints(filterStatus, cat._id); }
                   }}
-                  title={`Filter by ${c._id}`}
+                  title={`Click to filter by ${c._id}`}
                 >
-                  <div className="stat-icon">{catIcons[c._id] || '📌'}</div>
+                  {/* SVG icon in coloured box */}
+                  <CategoryIcon name={c._id} size={20} boxSize={40} style={{ marginBottom: '0.9rem' }} />
                   <div className="stat-value">{c.count}</div>
                   <div className="stat-label">{c._id}</div>
                 </div>
@@ -179,47 +205,37 @@ export default function AdminDashboard() {
           </>
         )}
 
-        {/* ── Filters ─────────────────────────────────────────── */}
+        {/* ── Filters ─────────────────────────────────── */}
         <form onSubmit={handleFilter}>
           <div className="filters-bar">
             <label>Filters:</label>
-
             <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
               {STATUS_OPTIONS.map(s => (
                 <option key={s} value={s}>{s || 'All Statuses'}</option>
               ))}
             </select>
-
             <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
               <option value="">All Categories</option>
               {categories.map(c => (
                 <option key={c._id} value={c._id}>{c.name}</option>
               ))}
             </select>
-
             <button type="submit" className="btn btn-primary btn-sm">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
+                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
               </svg>
-              Apply Filter
+              Apply
             </button>
-
             {(filterStatus || filterCategory) && (
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
                 ✕ Clear
               </button>
             )}
-
-            {(filterStatus || filterCategory) && (
-              <span style={{ fontSize: '0.78rem', color: 'var(--indigo-600)', fontWeight: 600 }}>
-                Showing filtered results
-              </span>
-            )}
           </div>
         </form>
 
-        {/* ── Complaints Table ─────────────────────────────────── */}
+        {/* ── Table ──────────────────────────────────── */}
         <div className="section-header">
           <h2>All Complaints</h2>
           <div className="section-divider" />
@@ -229,7 +245,7 @@ export default function AdminDashboard() {
         </div>
 
         {tableLoading && (
-          <div className="loading-wrap" style={{ padding: '2rem' }}>
+          <div className="loading-wrap" style={{ padding: '2.5rem' }}>
             <div className="spinner" />
           </div>
         )}
@@ -238,7 +254,7 @@ export default function AdminDashboard() {
           <div className="empty-state">
             <div className="empty-icon">🔍</div>
             <h3>No complaints found</h3>
-            <p>No complaints match the selected filters. Try clearing the filter.</p>
+            <p>No complaints match the selected filters.</p>
             <button className="btn btn-secondary" onClick={handleReset}>Clear Filters</button>
           </div>
         )}
@@ -269,7 +285,9 @@ export default function AdminDashboard() {
                         {c.title}
                       </span>
                       {c.location && (
-                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>📍 {c.location}</span>
+                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                          📍 {c.location}
+                        </span>
                       )}
                     </td>
                     <td>
@@ -277,14 +295,7 @@ export default function AdminDashboard() {
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{c.student?.email}</div>
                     </td>
                     <td>
-                      <span style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4,
-                        padding: '0.2rem 0.55rem',
-                        background: 'rgba(99,102,241,0.08)', color: '#4338ca',
-                        borderRadius: 6, fontSize: '0.78rem', fontWeight: 600,
-                      }}>
-                        {catIcons[c.category?.name] || '📌'} {c.category?.name}
-                      </span>
+                      <CategoryChip name={c.category?.name} />
                     </td>
                     <td><PriorityBadge p={c.priority} /></td>
                     <td><StatusBadge s={c.status} /></td>
