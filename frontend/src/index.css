@@ -75,6 +75,8 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 a { color: var(--primary); text-decoration: none; }
@@ -298,6 +300,11 @@ img, svg { display: block; }
   color: #fca5a5;
   margin-top: 0.35rem;
   animation: fadeIn 0.2s ease;
+}
+
+/* Inside auth card — white error text */
+.auth-card .field-error {
+  color: #ffffff;
 }
 
 @keyframes fadeIn {
@@ -622,6 +629,8 @@ img, svg { display: block; }
   font-size: 0.78rem; font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase; letter-spacing: 0.06em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Section header inside dashboard */
@@ -778,6 +787,9 @@ img, svg { display: block; }
   font-size: 0.72rem; font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Priority */
@@ -815,6 +827,8 @@ th {
   color: rgba(255,255,255,0.65);
   text-transform: uppercase; letter-spacing: 0.06em;
   white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 td {

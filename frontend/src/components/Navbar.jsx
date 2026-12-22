@@ -1,17 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-/* Inline SVG icons — no emoji */
-const BrandIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
-    <rect x="6" y="22" width="36" height="22" rx="2" fill="white" fillOpacity="0.95"/>
-    <polygon points="4,24 24,8 44,24" fill="white"/>
-    <rect x="14" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-    <rect x="26" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-    <rect x="19" y="34" width="10" height="10" rx="1" fill="#5b21b6"/>
-    <line x1="24" y1="8" x2="24" y2="3" stroke="white" strokeWidth="2.5"/>
-    <rect x="24" y="3" width="7" height="4" rx="1" fill="#fbbf24"/>
-  </svg>
-);
+/* ── COMSATS Logo — real image for navbar ───────────────── */
 
 const DashboardIcon = () => (
   <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -65,12 +54,12 @@ export default function Navbar() {
     <nav className="navbar">
       {/* Brand */}
       <Link to={isAdmin ? '/admin' : '/student'} className="navbar-brand">
-        <div className="navbar-brand-icon">
-          <BrandIcon />
+        <div className="navbar-brand-icon" style={{ background: 'transparent', boxShadow: 'none', padding: 0, width: 36, height: 36 }}>
+          <img src="/comsats-logo.jpg" alt="COMSATS" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
         </div>
         <div className="navbar-brand-name">
-          Campus Complaints
-          <span>Management System</span>
+          COMSATS University
+          <span>Complaint Management System</span>
         </div>
       </Link>
 

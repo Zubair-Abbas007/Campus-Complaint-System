@@ -71,20 +71,12 @@ export default function Register() {
 
         {/* Logo */}
         <div className="auth-logo">
-          <div className="auth-logo-icon">
-            <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
-              <rect x="6" y="22" width="36" height="22" rx="2" fill="white" fillOpacity="0.95"/>
-              <polygon points="4,24 24,8 44,24" fill="white"/>
-              <rect x="14" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-              <rect x="26" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-              <rect x="19" y="34" width="10" height="10" rx="1" fill="#5b21b6"/>
-              <line x1="24" y1="8" x2="24" y2="3" stroke="white" strokeWidth="2"/>
-              <rect x="24" y="3" width="7" height="4" rx="1" fill="#fbbf24"/>
-            </svg>
+          <div className="auth-logo-icon" style={{ background: 'transparent', boxShadow: 'none', padding: 0, width: 56, height: 56 }}>
+            <img src="/comsats-logo.jpg" alt="COMSATS University" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
           </div>
           <div className="auth-logo-text">
-            <strong>Campus Complaint System</strong>
-            <span>University Management Portal</span>
+            <strong>COMSATS University</strong>
+            <span>Islamabad — Complaint Portal</span>
           </div>
         </div>
 

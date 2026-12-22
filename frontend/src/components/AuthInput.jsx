@@ -57,6 +57,13 @@ export default function AuthInput({
 
   const inputType = isPassword ? (showText ? 'text' : 'password') : type;
 
+  // Browser autocomplete hint — email gets saved emails, password gets saved passwords
+  const autoCompleteValue = isPassword
+    ? (name === 'password' ? 'current-password' : 'new-password')
+    : type === 'email' ? 'email'
+    : name === 'name' ? 'name'
+    : 'on';
+
   // Inline styles applied directly — not affected by cascade or browser resets
   const inputStyle = {
     display: 'block',
@@ -107,7 +114,7 @@ export default function AuthInput({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        autoComplete="off"
+        autoComplete={autoCompleteValue}
         spellCheck={false}
         style={inputStyle}
         className={hasError ? 'auth-input-error' : ''}

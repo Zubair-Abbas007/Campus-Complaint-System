@@ -32,6 +32,8 @@ export function StatusBadge({ s }) {
       letterSpacing: '0.03em',
       textTransform: 'uppercase',
       whiteSpace: 'nowrap',
+      WebkitFontSmoothing: 'antialiased',
+      MozOsxFontSmoothing: 'grayscale',
     }}>
       {Icon && <Icon size={12} color={color} />}
       {s}
@@ -56,6 +58,8 @@ export function PriorityBadge({ p }) {
       letterSpacing: '0.03em',
       textTransform: 'uppercase',
       whiteSpace: 'nowrap',
+      WebkitFontSmoothing: 'antialiased',
+      MozOsxFontSmoothing: 'grayscale',
     }}>
       {Icon && <Icon size={12} color={color} />}
       {p}

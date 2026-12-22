@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import AuthInput, { IconEmail, IconLock } from '../components/AuthInput';
 
+
+
 export default function Login() {
   const navigate = useNavigate();
 
@@ -21,6 +23,7 @@ export default function Login() {
 
   const setField = (field, value) => {
     setForms(f => ({ ...f, [role]: { ...f[role], [field]: value } }));
+    // only clear the error of the field being typed in
     setErrors(er => ({ ...er, [role]: { ...er[role], [field]: '' } }));
     setApiError('');
   };
@@ -50,24 +53,31 @@ export default function Login() {
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', form);
+
+      // Role mismatch — stay on same tab, show error under email, do NOT navigate
       if (data.user.role !== role) {
-        setApiError(
-          role === 'admin'
-            ? 'This is a student account — switch to the Student tab.'
-            : 'This is an admin account — switch to the Admin tab.'
-        );
-        setLoading(false);
+        setErrors(er => ({
+          ...er,
+          [role]: {
+            ...er[role],
+            email: role === 'admin'
+              ? 'This is a student account. Use the Student tab.'
+              : 'This is an admin account. Use the Admin tab.',
+          }
+        }));
         return;
       }
+
       localStorage.setItem('token', data.token);
       localStorage.setItem('user',  JSON.stringify(data.user));
       navigate(data.user.role === 'admin' ? '/admin' : '/student');
+
     } catch (err) {
       const msg = err.response?.data?.message || 'Login failed.';
-      if (msg.toLowerCase().includes('email') || msg.toLowerCase().includes('user')) {
+      if (msg.toLowerCase().includes('no account')) {
         setErrors(er => ({ ...er, [role]: { ...er[role], email: 'No account found with this email.' } }));
-      } else if (msg.toLowerCase().includes('password')) {
-        setErrors(er => ({ ...er, [role]: { ...er[role], password: 'Incorrect password.' } }));
+      } else if (msg.toLowerCase().includes('incorrect password')) {
+        setErrors(er => ({ ...er, [role]: { ...er[role], password: 'Incorrect password. Please try again.' } }));
       } else {
         setApiError(msg);
       }
@@ -82,20 +92,12 @@ export default function Login() {
 
         {/* Logo */}
         <div className="auth-logo">
-          <div className="auth-logo-icon">
-            <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
-              <rect x="6" y="22" width="36" height="22" rx="2" fill="white" fillOpacity="0.95"/>
-              <polygon points="4,24 24,8 44,24" fill="white"/>
-              <rect x="14" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-              <rect x="26" y="28" width="8" height="8" rx="1" fill="#7c3aed"/>
-              <rect x="19" y="34" width="10" height="10" rx="1" fill="#5b21b6"/>
-              <line x1="24" y1="8" x2="24" y2="3" stroke="white" strokeWidth="2"/>
-              <rect x="24" y="3" width="7" height="4" rx="1" fill="#fbbf24"/>
-            </svg>
+          <div className="auth-logo-icon" style={{ background: 'transparent', boxShadow: 'none', padding: 0, width: 56, height: 56 }}>
+            <img src="/comsats-logo.jpg" alt="COMSATS University" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
           </div>
           <div className="auth-logo-text">
-            <strong>Campus Complaint System</strong>
-            <span>University Management Portal</span>
+            <strong>COMSATS University</strong>
+            <span>Islamabad — Complaint Portal</span>
           </div>
         </div>
 
@@ -145,7 +147,7 @@ export default function Login() {
               icon={IconEmail}
             />
             {ferrs.email && (
-              <span className="field-error">
+              <span className="field-error" style={{ color: '#ffffff' }}>
                 <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd"/></svg>
                 {ferrs.email}
               </span>
@@ -165,7 +167,7 @@ export default function Login() {
               isPassword
             />
             {ferrs.password && (
-              <span className="field-error">
+              <span className="field-error" style={{ color: '#ffffff' }}>
                 <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd"/></svg>
                 {ferrs.password}
               </span>
